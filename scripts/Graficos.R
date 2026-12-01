@@ -107,3 +107,135 @@ p5 <- df %>%
   theme(axis.text.x = element_text(angle = 15, hjust = 1))
 
 ggsave("D:/Metodos_Cuanti_Toma/outputs/05_bivariado_ciclo_participacion.png", plot = p5, width = 8, height = 4, bg = "white")
+
+# ==============================================================================
+# GRÁFICOS DE LOS 4 INDICADORES (UNIVARIADOS Y BIVARIADOS)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# GRÁFICOS UNIVARIADOS (Distribución de los Índices en 3 niveles)
+# ------------------------------------------------------------------------------
+# Categorizado los índices (1-5) en Bajo, Neutral y Alto.
+
+# A. Índice de Apoyo a la movilización
+p_ind_apoyo <- df %>%
+  filter(!is.na(ind_apoyo_mov)) %>%
+  mutate(Nivel = cut(ind_apoyo_mov, breaks = c(-Inf, 2.4, 3.6, Inf), 
+                     labels = c("Bajo (Oposición)", "Neutral", "Alto (Apoyo)"))) %>%
+  count(Nivel) %>%
+  mutate(Porcentaje = (n / sum(n)) * 100) %>%
+  ggplot(aes(x = Nivel, y = Porcentaje)) +
+  geom_col(fill = "steelblue", width = 0.6) +
+  geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), vjust = -0.5) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(title = "Nivel de Apoyo a la Movilización", x = "Nivel", y = "Porcentaje (%)") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/06_ind_apoyo.png", plot = p_ind_apoyo, width = 6, height = 4, bg = "white")
+
+# B. Índice de Eficacia Percibida
+p_ind_eficacia <- df %>%
+  filter(!is.na(ind_eficacia_percibida)) %>%
+  mutate(Nivel = cut(ind_eficacia_percibida, breaks = c(-Inf, 2.4, 3.6, Inf), 
+                     labels = c("Baja", "Neutral", "Alta"))) %>%
+  count(Nivel) %>%
+  mutate(Porcentaje = (n / sum(n)) * 100) %>%
+  ggplot(aes(x = Nivel, y = Porcentaje)) +
+  geom_col(fill = "darkseagreen", width = 0.6) +
+  geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), vjust = -0.5) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(title = "Percepción de Eficacia de las Protestas", x = "Nivel", y = "Porcentaje (%)") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/07_ind_eficacia.png", plot = p_ind_eficacia, width = 6, height = 4, bg = "white")
+
+# C. Índice de Afectación Académica
+p_ind_afectacion <- df %>%
+  filter(!is.na(ind_afectacion_academica)) %>%
+  mutate(Nivel = cut(ind_afectacion_academica, breaks = c(-Inf, 2.4, 3.6, Inf), 
+                     labels = c("Baja", "Moderada", "Alta"))) %>%
+  count(Nivel) %>%
+  mutate(Porcentaje = (n / sum(n)) * 100) %>%
+  ggplot(aes(x = Nivel, y = Porcentaje)) +
+  geom_col(fill = "indianred", width = 0.6) +
+  geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), vjust = -0.5) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(title = "Afectación Académica por la Movilización", x = "Nivel", y = "Porcentaje (%)") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/08_ind_afectacion.png", plot = p_ind_afectacion, width = 6, height = 4, bg = "white")
+
+# D. Índice de Evaluación de la Universidad
+p_ind_eval_univ <- df %>%
+  filter(!is.na(ind_eval_universidad)) %>%
+  mutate(Nivel = cut(ind_eval_universidad, breaks = c(-Inf, 2.4, 3.6, Inf), 
+                     labels = c("Mala evaluación", "Neutral", "Buena evaluación"))) %>%
+  count(Nivel) %>%
+  mutate(Porcentaje = (n / sum(n)) * 100) %>%
+  ggplot(aes(x = Nivel, y = Porcentaje)) +
+  geom_col(fill = "goldenrod", width = 0.6) +
+  geom_text(aes(label = paste0(round(Porcentaje, 1), "%")), vjust = -0.5) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(title = "Evaluación de la Gestión de la Universidad", x = "Nivel", y = "Porcentaje (%)") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/09_ind_eval_univ.png", plot = p_ind_eval_univ, width = 6, height = 4, bg = "white")
+# ------------------------------------------------------------------------------
+#GRÁFICOS BIVARIADOS (Promedio del índice según grupo)
+# ------------------------------------------------------------------------------
+
+# E. Apoyo según Escala de pago
+p_cruce_apoyo <- df %>%
+  filter(!is.na(demografica_escala), !is.na(ind_apoyo_mov)) %>%
+  group_by(demografica_escala) %>%
+  summarise(Media = mean(ind_apoyo_mov, na.rm = TRUE)) %>%
+  ggplot(aes(x = demografica_escala, y = Media)) +
+  geom_col(fill = "tomato", width = 0.6) +  # <--- AQUÍ SE DIBUJA LA BARRA
+  geom_text(aes(label = round(Media, 2)), vjust = -0.5, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 5), breaks = seq(0, 5, 1)) + 
+  labs(title = "Apoyo a la movilización según Escala de Pago",
+       x = "Escala de Pago", y = "Media del Índice (0 a 5)",
+       caption = "Nota: Mayor puntaje indica mayor apoyo") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/10_cruce_apoyo_escala.png", plot = p_cruce_apoyo, width = 7, height = 4, bg = "white")
+
+# F. Eficacia según Género
+p_cruce_eficacia <- df %>%
+  filter(!is.na(demografica_genero), !is.na(ind_eficacia_percibida)) %>%
+  group_by(demografica_genero) %>%
+  summarise(Media = mean(ind_eficacia_percibida, na.rm = TRUE)) %>%
+  ggplot(aes(x = demografica_genero, y = Media)) +
+  geom_col(fill = "mediumpurple", width = 0.6) + 
+  geom_text(aes(label = round(Media, 2)), vjust = -0.5, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 5), breaks = seq(0, 5, 1)) +
+  labs(title = "Eficacia Percibida de las Protestas según Género",
+       x = "Género", y = "Media del Índice (0 a 5)",
+       caption = "Nota: Mayor puntaje indica mayor percepción de eficacia") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/11_cruce_eficacia_genero.png", plot = p_cruce_eficacia, width = 7, height = 4, bg = "white")
+
+# G. Afectación Académica según Género
+p_cruce_afectacion <- df %>%
+  filter(!is.na(demografica_genero), !is.na(ind_afectacion_academica)) %>%
+  group_by(demografica_genero) %>%
+  summarise(Media = mean(ind_afectacion_academica, na.rm = TRUE)) %>%
+  ggplot(aes(x = demografica_genero, y = Media)) +
+  geom_col(fill = "chocolate", width = 0.6) + 
+  geom_text(aes(label = round(Media, 2)), vjust = -0.5, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 5), breaks = seq(0, 5, 1)) +
+  labs(title = "Afectación Académica según Género",
+       x = "Género", y = "Media del Índice (0 a 5)",
+       caption = "Nota: Mayor puntaje indica mayor estrés/interrupción") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/12_cruce_afectacion_genero.png", plot = p_cruce_afectacion, width = 7, height = 4, bg = "white")
+
+# H. Evaluación de la Universidad según Escala de pago
+p_cruce_eval_univ <- df %>%
+  filter(!is.na(demografica_escala), !is.na(ind_eval_universidad)) %>%
+  group_by(demografica_escala) %>%
+  summarise(Media = mean(ind_eval_universidad, na.rm = TRUE)) %>%
+  ggplot(aes(x = demografica_escala, y = Media)) +
+  geom_col(fill = "slateblue", width = 0.6) + 
+  geom_text(aes(label = round(Media, 2)), vjust = -0.5, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 5), breaks = seq(0, 5, 1)) +
+  labs(title = "Evaluación de la Universidad según Escala de Pago",
+       x = "Escala de Pago", y = "Media del Índice (0 a 5)",
+       caption = "Nota: Mayor puntaje indica mejor evaluación de la universidad") +
+  theme_minimal()
+ggsave("D:/Metodos_Cuanti_Toma/outputs/13_cruce_evalUniv_escala.png", plot = p_cruce_eval_univ, width = 7, height = 4, bg = "white")
