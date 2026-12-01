@@ -191,3 +191,40 @@ tabla_participacion <- df %>%
 
 # 2. Exportamos a Excel en tu carpeta de tablas
 export(tabla_participacion, "results/tables/08_distribucion_participacion.xlsx")
+
+# DISTRIBUCIÓN PORCENTUAL DE LOS INDICADORES
+# ------------------------------------------------------------------------------
+
+# 1. Tabla para el Indicador de Eficacia Percibida
+tabla_eficacia <- df %>%
+  filter(!is.na(ind_eficacia_percibida)) %>%
+  # Clasificamos el índice en 3 niveles
+  mutate(Nivel_Eficacia = cut(ind_eficacia_percibida, 
+                              breaks = c(-Inf, 2.4, 3.6, Inf), 
+                              labels = c("Baja", "Neutral", "Alta"))) %>%
+  count(Nivel_Eficacia) %>%
+  mutate(
+    Porcentaje = round((n / sum(n)) * 100, 1),
+    `Porcentaje (%)` = paste0(Porcentaje, "%")
+  ) %>%
+  select(`Nivel de Eficacia` = Nivel_Eficacia, `Frecuencia (n)` = n, `Porcentaje (%)`)
+
+# 2. Tabla para el Indicador de Evaluación de la Universidad
+tabla_eval_univ <- df %>%
+  filter(!is.na(ind_eval_universidad)) %>%
+  # Clasificamos el índice en 3 niveles
+  mutate(Nivel_Evaluacion = cut(ind_eval_universidad, 
+                                breaks = c(-Inf, 2.4, 3.6, Inf), 
+                                labels = c("Mala evaluación", "Neutral", "Buena evaluación"))) %>%
+  count(Nivel_Evaluacion) %>%
+  mutate(
+    Porcentaje = round((n / sum(n)) * 100, 1),
+    `Porcentaje (%)` = paste0(Porcentaje, "%")
+  ) %>%
+  select(`Evaluación de la Universidad` = Nivel_Evaluacion, `Frecuencia (n)` = n, `Porcentaje (%)`)
+
+# 3. Exportamos ambas tablas a un solo Excel (en diferentes pestañas)
+export(list(
+  "Distribucion_Eficacia" = tabla_eficacia,
+  "Distribucion_EvalUniversidad" = tabla_eval_univ
+), "results/tables/09_distribucion_indicadores.xlsx")
