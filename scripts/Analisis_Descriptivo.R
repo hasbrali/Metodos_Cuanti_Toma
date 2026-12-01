@@ -10,7 +10,7 @@ library(rio)
 library(tidyverse)
 renv::snapshot()
 
-df <- import("D:/Metodos_Cuanti_Toma/datos/procesados/DINTILHAC_procesada.rds")
+df <- import("D:/Metodos_Cuanti_Toma/datos/procesados/DINTILHAC_procesada_Indicadores.rds")
 
 # 1. PERFIL DEMOGRÁFICO
 # Memo:omitiendo NA
@@ -100,3 +100,94 @@ export(list("Cruce1_Gen_Invol" = cruce1,
             "Cruce3_Escala_Manif" = cruce3, 
             "Cruce4_Gen_Indice" = cruce4), 
        "D:/Metodos_Cuanti_Toma/outputs/04_bivariado.xlsx")
+
+# DISTRIBUCIÓN PORCENTUAL POR CICLO AGRUPADO
+# ------------------------------------------------------------------------------
+
+# 1. Creamos la tabla
+tabla_ciclos <- df %>%
+  # Omitimos los NA para calcular sobre casos válidos
+  filter(!is.na(filtro_ciclo)) %>%
+  # Agrupamos los ciclos en las 3 categorías solicitadas
+  mutate(Ciclo_Agrupado = case_when(
+    filtro_ciclo %in% c("2do ciclo", "3er ciclo", "4to ciclo") ~ "2 a 4",
+    filtro_ciclo %in% c("5to ciclo", "6to ciclo", "7mo ciclo") ~ "5 a 7",
+    filtro_ciclo %in% c("8vo ciclo", "9no ciclo", "10mo ciclo o +") ~ "8 a 10",
+    TRUE ~ NA_character_
+  )) %>%
+  # Filtramos
+  filter(!is.na(Ciclo_Agrupado)) %>%
+  # Contamos cuántas personas hay en cada grupo
+  count(Ciclo_Agrupado) %>%
+  # Calculamos el porcentaje sobre el total
+  mutate(
+    Porcentaje = round((n / sum(n)) * 100, 1),
+    `Porcentaje (%)` = paste0(Porcentaje, "%") 
+  ) %>%
+  select(Ciclo_Agrupado, n, `Porcentaje (%)`)
+
+# 2. Exportamos a Excel en tu carpeta de tablas
+export(tabla_ciclos, "results/tables/06_distribucion_ciclos.xlsx")
+
+
+# DISTRIBUCIÓN PORCENTUAL POR ESCALA DE PAGO AGRUPADA
+# ------------------------------------------------------------------------------
+
+# 1. Creamos la tabla
+tabla_escalas <- df %>%
+  # Omitimos los NA (por si algún estudiante respondió "No sabe/No opina")
+  filter(!is.na(demografica_escala)) %>%
+  
+  # Agrupamos las escalas de 3 en 3
+  mutate(Escala_Agrupada = case_when(
+    demografica_escala %in% c("G1", "G2", "G3") ~ "Grupo Bajo (G1-G3)",
+    demografica_escala %in% c("G4", "G5", "G6") ~ "Grupo Medio (G4-G6)",
+    demografica_escala %in% c("G7", "G8", "G9") ~ "Grupo Alto (G7-G9)",
+    TRUE ~ NA_character_
+  )) %>%
+  
+  filter(!is.na(Escala_Agrupada)) %>%
+  
+  count(Escala_Agrupada) %>%
+  
+  mutate(
+    Porcentaje = round((n / sum(n)) * 100, 1),
+    `Porcentaje (%)` = paste0(Porcentaje, "%")
+  ) %>%
+  
+  select(Escala_Agrupada, n, `Porcentaje (%)`)
+
+# 2. Exportamos a Excel en tu carpeta de tablas
+export(tabla_escalas, "results/tables/07_distribucion_escalas.xlsx")
+
+
+# DISTRIBUCIÓN PORCENTUAL DEL NIVEL DE PARTICIPACIÓN (VARIABLE b1)
+# ------------------------------------------------------------------------------
+
+# 1. Creamos la tabla
+tabla_participacion <- df %>%
+  # Omitimos los NA para calcular sobre casos válidos
+  filter(!is.na(b1)) %>%
+  
+  # Contamos cuántas personas hay en cada nivel de participación
+  count(b1) %>%
+  
+  # Calculamos el porcentaje sobre el total
+  mutate(
+    Porcentaje = round((n / sum(n)) * 100, 1),
+    # Agregamos el símbolo % para que se vea directo en el Excel
+    `Porcentaje (%)` = paste0(Porcentaje, "%")
+  ) %>%
+  
+  # Ordenamos de mayor a menor participación (opcional, para que se vea mejor)
+  arrange(desc(n)) %>%
+  
+  # Seleccionamos y renombramos las columnas finales
+  select(
+    `Nivel de Participación` = b1, 
+    `Frecuencia (n)` = n, 
+    `Porcentaje (%)`
+  )
+
+# 2. Exportamos a Excel en tu carpeta de tablas
+export(tabla_participacion, "results/tables/08_distribucion_participacion.xlsx")
